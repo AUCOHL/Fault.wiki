@@ -10,4 +10,4 @@ It is composed of five main components:
 * Compact
 * Chain
 
-For a walk-through tutorial on how to use Fault, check [Getting Started](). 
+For a walk-through tutorial on how to use Fault, check [Getting Started](https://github.com/Cloud-V/Fault/wiki/Getting-Started). 
