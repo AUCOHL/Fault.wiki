@@ -1,2 +1,2 @@
-* [Environment Setup]
-* [Usage]
+* [[Environment Setup]]
+* [[Usage]]
