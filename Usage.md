@@ -1,6 +1,6 @@
 In this tutorial, we will show a typical flow of an RTL design starting from synthesis all the way to test pattern generation and scan chain insertion.
 
-We will use the `cache_coherence` design which could be found in  [`RTL/Seq/cache_coherence.v``](https://github.com/Cloud-V/Fault/blob/master/RTL/Seq/cache_coherence.v).
+We will use the `cache_coherence` design which could be found in  [RTL/Seq/cache_coherence.v](https://github.com/Cloud-V/Fault/blob/master/RTL/Seq/cache_coherence.v).
 
 # Assumptions
 We assume you've installed Fault or using the Docker container.
