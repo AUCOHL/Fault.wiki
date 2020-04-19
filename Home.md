@@ -10,4 +10,5 @@ It is composed of six main components:
 * Compact
 * Chain
 * Tap
+
 For a walk-through tutorial on how to use Fault, check the sidebar.
