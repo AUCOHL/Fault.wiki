@@ -39,7 +39,7 @@ Tap adds the [JTAG interface](https://opencores.org/websvn/listing?repname=adv_d
 * This modified netlist is used for the ATPG process done by **_PGen_** which outputs the final coverage and the generated test patterns in a JSON format. If atalanta is set as the test vector generator, the comb-only netlist is first converted to the bench format using **_bench_**. 
 * The generated test pattern set is then compacted by _**compact**_ which reduces the number of the generated test vectors without affecting the coverage. Finally, scan chain insertion is done by _**chain**_ and the JTAG interface is added to the inserted scan chains by **_tap_**.
 
-<div align="center">
+<div align="left">
 <img src="https://user-images.githubusercontent.com/25064257/80355567-8a8a6480-8878-11ea-9534-cd6a49a21812.jpg">
 </div>
 
