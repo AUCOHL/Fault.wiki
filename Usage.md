@@ -116,12 +116,22 @@ This will generate the json representation for the osu035 cell library at: `Tech
 
 The bench netlist will be generated at ` Netlists/s27.netlist.v.cut.v.bench` 
 
-After the bench netlist is created, we can generate test vectors using atalanta and run fault simulations by invoking the following: 
+After the bench netlist is created, we can generate test vectors using atalanta and run fault simulations by setting the following options: 
+
+* `-g`: Type of the test vector generator. Set to `atalanta`
+* `-c`: Cell models file path.
+* `-b`: Path to the bench netlist.
+
 
 ```
-      fault -g atalanta -c Tech/osu035/osu035_stdcells.v -b Netlists/s27.netlist.v.cut.v.bench Netlists/s27.netlist.v.cut.v
+    fault -g atalanta -c Tech/osu035/osu035_stdcells.v -b Netlists/s27.netlist.v.cut.v.bench Netlists/s27.netlist.v.cut.v
 ```
+
+This will run the simulations with the default options for the initial TV count, increment, and ceiling. TV coverage will be generated at the default path `Netlists/s27.netlist.v.cut.v.tv.json`
+
 ### 2) Input TV Set
+
+#### A) JSON Format
 
 You could also run fault simulations for an input test vector set provided in json format. The json file should follow the following template:  
 
@@ -156,6 +166,7 @@ The simulations could also be constrained by specifying the ceiling, increment i
 ```
 	fault --ceiling 100 -r 10 -v 10 -m 90 --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v
 ```
+
 ## Compaction
 
 `Compact` option is used to reduce the size of the test vector generated in the previous step while maintaining the same coverage. 
