@@ -93,6 +93,34 @@ To run the simulations, invoke the following:
 This will generate the coverage at the default path:
 `Netlists/s27.netlist.v.cut.v.tv.json`.
 
+#### B) Using atalanta
+
+In this part, we will set the test vector generator to atalanta. But, before running the simulations we have to convert the comb-only netlist (.cut netlist) to bench format because atalanta is compatible only with bench format. 
+
+The bench conversion is supported by `bench` option: 
+
+```
+	fault bench -c <cell-models-file> -o <bench-netlist-output-path> <comb-only-netlist-path>
+```
+* `-c`: Path of the cell models library. Fault converts the cell library to json representation for easier cell extraction. So, if .json file is available from previous runs, the file could be passed directly. 
+* `-o`: Path of the output bench netlist. Default is `<comb-only-netlist-path> + .bench`
+
+In this example, we will set the `-c` option to the osu035 cell models.
+ 
+To generate bench netlist, invoke the following: 
+```
+	fault bench -c Tech/osu035/osu035_stdcells.v  Netlists/s27.netlist.v.cut.v
+```
+
+This will generate the json representation for the osu035 cell library at: `Tech/osu035/osu035_stdcells.v.json` which could be used for subsequent runs. 
+
+The bench netlist will be generated at ` Netlists/s27.netlist.v.cut.v.bench` 
+
+After the bench netlist is created, we can generate test vectors using atalanta and run fault simulations by invoking the following: 
+
+```
+      fault -g atalanta -c Tech/osu035/osu035_stdcells.v -b Netlists/s27.netlist.v.cut.v.bench Netlists/s27.netlist.v.cut.v
+```
 ### 2) Input TV Set
 
 You could also run fault simulations for an input test vector set provided in json format. The json file should follow the following template:  
