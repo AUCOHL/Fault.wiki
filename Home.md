@@ -3,7 +3,7 @@
 Fault is a complete open source design for testing (DFT) solution. It includes automatic test pattern generation (ATPG), scan stitching, static test vector compaction, and JTAG insertion. Fault generates test vectors pseudo-randomly and performs fault simulations using the stuck-at-fault model. 
 
 <div align="center">
-<img src="https://user-images.githubusercontent.com/25064257/80355567-8a8a6480-8878-11ea-9534-cd6a49a21812.jpg">
+<img src="https://user-images.githubusercontent.com/25064257/80364707-a6950280-8886-11ea-9fd6-d8dbbc689081.png">
 <p> Fault Design Flow. </p>
 </div>
 
