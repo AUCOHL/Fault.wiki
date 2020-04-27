@@ -1,6 +1,6 @@
-In this tutorial, we will show a typical flow of an RTL design starting from synthesis all the way to test pattern generation and scan chain insertion.
+In this tutorial, we will show a typical flow of an RTL design starting from synthesis all the way to fault simulations and chain insertion.
 
-We will use the `s27` design which could be found in  [RTL/ISCAS_89/s27.v](https://github.com/Cloud-V/Fault/blob/master/RTL/ISCAS_89/s27.v).
+We will use the `s27` design which could be found in  [Benchmarks/ISCAS_89/s27.v](https://github.com/Cloud-V/Fault/blob/master/Benchmarks/ISCAS_89/s27.v).
 
 ## Assumptions
 We assume you've installed Fault or using the Docker container.
@@ -19,9 +19,9 @@ The first step is to generate a synthesized netlist for the `s27` module and we 
 
 * `-l` : specifies the path to the liberty file of the standard cell library to which the RTL design is to be mapped to. This can be omitted, where osu035 will be used instead.
 
-* `-t`: specifies the top module of the design. If no top module is specified, the first module is assumed to be top.
+* `-t`: specifies the top module of the design. 
 
-* `-o`: specifies the path of the output netlist. In this example, we will use the default path which is  `Netlists/ + <module-name> + .netlist.v`
+* `-o`: specifies the path of the output netlist. In this example, we will use the default path which is  `Netlists/ + <top-module-name> + .netlist.v`
 
 To generate the synthesized netlist, run : 
 
@@ -33,7 +33,7 @@ This will run a yosys-based synthesis script and it will generate a flattened ne
 
 
 ## Netlist Cutting
-Since the `s27` module contains sequential elements, performing netlist cutting is necessary for fault site simulations. 
+Since the `s27` module contains sequential elements, performing netlist cutting is necessary for the fault simulations. 
 ```
 	fault cut -o <output-cut-netlist-path> <flattened-netlist-path> 
 ```
@@ -44,16 +44,21 @@ To generate the cut netlist, run:
 	fault cut Netlists/s27.netlist.v
 ```
 
-This will expose all the internal flip-flops as input and output ports and it will generate the cut netlist in the default path at:  `Netlists/s27.netlist.v.cut.v `
+This will remove all the netlist flip flops converting it into a pure combinational netlist. The removed flip-flops will be exposed as input and output ports. The generated comb-only (only combinational logic) netlist default path is:  `Netlists/s27.netlist.v.cut.v `
 
-The cut netlist is then used for performing fault simulations in the next step. 
+The comb-only netlist is then used for performing fault simulations in the next step. 
 
 ## Fault Simulations
 
-There are two options for performing fault simulations: either by generating the test vector set using an internal RNG or by providing the test vector set as an input to the simulator. 
+There are two options for performing fault simulation:
+ 1. The first option is generating the test vector set internally using one of the two RNGs or by using [atalanta](https://github.com/hsluoyz/Atalanta).
+ 2. The second option is providing the test vector set as an input to the simulator in json/text format. 
 
-#### 1) Using Internal RNGs
-In this option, test vectors are generated internally by a random number generator.
+### 1) Using Internal TV Generator
+In this option, test vectors are generated internally by a random number generator (RNG) or by using [atalanta](https://github.com/hsluoyz/Atalanta).
+
+#### A) Using RNGs
+
 The test vectors could be simulated incrementally such that the size of the set is increased if sufficient coverage isn't met. This is done by the following options: 
 
 ```
@@ -66,15 +71,18 @@ fault -v <initial TV count> -r <increment> -m <minCoverage> --ceiling <TV count 
 
 * `-r`: Increment in the test vector count if minimum coverage isn't met.
 
-* `--ceiling`: Ceiling  for the number of generated test vectors. If this number is reached, simulations are stopeed regardless of the coverage.
+* `--ceiling`: Ceiling  for the number of generated test vectors. If this number is reached, simulations are stopped regardless of the coverage.
 
-* `-g`: Type of the random number generator. Currently, two generators are supported: Swift system RNG and LFSR.
+* `-g`: Type of the test vector generator. Three types are supported: (1) swift: uses Swift system RNG (2)                  LFSR: uses a linear feedback shift register as a RNG (3) atalanta: uses atalanta atpg for generating TVs. Default value is swift.
+
 * `-c`: The cell models to use for simulations. Again, can be omitted, where osu035 will be used automatically.
 
 
-In this example, we will use a minimum coverage of `95%` and an increment of `50` and an initial test vector set size of `100` and a ceiling of `1000` test vectors. 
+In this example, we will use a minimum coverage of `95%`,  an increment of `50`,  an initial test vector set size of `100` , and a ceiling of `1000` test vectors. 
 
-The cell models file is also passed as an input using `-c` option. <br />
+We will leave `-c` option to the default value which uses osu035 cell models automatically. If a different library is used for synthesis, the cell models file should be passed by setting `-c` option. <br/>
+
+We will also use the default value for `-g` option where swift's system generator will be used for pseudo-random number generation. 
 
 To run the simulations, invoke the following:
 
@@ -85,7 +93,7 @@ To run the simulations, invoke the following:
 This will generate the coverage at the default path:
 `Netlists/s27.netlist.v.cut.v.tv.json`.
 
-#### 2) Input TV Set
+### 2) Input TV Set
 
 You could also run fault simulations for an input test vector set provided in json format. The json file should follow the following template:  
 
