@@ -13,7 +13,7 @@ The first step is to generate a synthesized netlist for the `s27` module and we 
 <br />
 
 ``
-	fault synth -l <liberty-file>  -t <top-module-name> -o <output-netlist-path> <RTL-design-path> 
+ fault synth -l <liberty-file>  -t <top-module-name> -o <output-netlist-path> <RTL-design-path> 
 ``
 <br />
 
@@ -26,7 +26,7 @@ The first step is to generate a synthesized netlist for the `s27` module and we 
 To generate the synthesized netlist, run : 
 
 ```
-	fault synth -t s27  RTL/ISCAS_89/s27.v
+ fault synth -t s27  RTL/ISCAS_89/s27.v
 ```
 
 This will run a yosys-based synthesis script and it will generate a flattened netlist in the default path at `Netlists/s27.netlist.v`.
@@ -35,13 +35,13 @@ This will run a yosys-based synthesis script and it will generate a flattened ne
 ## Netlist Cutting
 Since the `s27` module contains sequential elements, performing netlist cutting is necessary for the fault simulations. 
 ```
-	fault cut -o <output-cut-netlist-path> <flattened-netlist-path> 
+ fault cut -o <output-cut-netlist-path> <flattened-netlist-path> 
 ```
 
 To generate the cut netlist, run: 
 
 ```
-	fault cut Netlists/s27.netlist.v
+ fault cut Netlists/s27.netlist.v
 ```
 
 This will remove all the netlist flip flops converting it into a pure combinational netlist. The removed flip-flops will be exposed as input and output ports. The generated comb-only (only combinational logic) netlist default path is:  `Netlists/s27.netlist.v.cut.v `
@@ -87,7 +87,7 @@ We will also use the default value for `-g` option where swift's system generato
 To run the simulations, invoke the following:
 
 ```
-	fault -v 100 -r 50 -m 95 --ceiling 1000 Netlists/s27.netlist.v.cut.v
+ fault -v 100 -r 50 -m 95 --ceiling 1000 Netlists/s27.netlist.v.cut.v
 ```
 
 This will generate the coverage at the default path:
@@ -100,7 +100,7 @@ In this part, we will set the test vector generator to atalanta. But, before run
 The bench conversion is supported by `bench` option: 
 
 ```
-	fault bench -c <cell-models-file> -o <bench-netlist-output-path> <comb-only-netlist-path>
+ fault bench -c <cell-models-file> -o <bench-netlist-output-path> <comb-only-netlist-path>
 ```
 * `-c`: Path of the cell models library. Fault converts the cell library to json representation for easier cell extraction. So, if .json file is available from previous runs, the file could be passed directly. 
 * `-o`: Path of the output bench netlist. Default is `<comb-only-netlist-path> + .bench`
@@ -109,7 +109,7 @@ In this example, we will set the `-c` option to the osu035 cell models.
  
 To generate bench netlist, invoke the following: 
 ```
-	fault bench -c Tech/osu035/osu035_stdcells.v  Netlists/s27.netlist.v.cut.v
+ fault bench -c Tech/osu035/osu035_stdcells.v  Netlists/s27.netlist.v.cut.v
 ```
 
 This will generate the json representation for the osu035 cell library at: `Tech/osu035/osu035_stdcells.v.json` which could be used for subsequent runs. 
@@ -159,12 +159,12 @@ An example json file could be found at [s27.v.tv.json](https://github.com/Cloud-
 To run fault simulations with an input TV set, invoke the following:
 
 ```
-	fault --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v 
+ fault --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v 
 ```
 The simulations could also be constrained by specifying the ceiling, increment in TV count, and minimum coverage: 
 
 ```
-	fault --ceiling 100 -r 10 -v 10 -m 90 --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v
+ fault --ceiling 100 -r 10 -v 10 -m 90 --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v
 ```
 
 ## Compaction
@@ -172,12 +172,12 @@ The simulations could also be constrained by specifying the ceiling, increment i
 `Compact` option is used to reduce the size of the test vector generated in the previous step while maintaining the same coverage. 
 
 ```
-	fault compact -o <output-compacted-json> <coverage-json>
+ fault compact -o <output-compacted-json> <coverage-json>
 ```
 To run compact, invoke: 
 
 ```
-fault compact Netlists/s27.netlist.v.cut.v.tv.json
+ fault compact Netlists/s27.netlist.v.cut.v.tv.json
 ```
 
 This will generate the compacted test vector set which is output in the default path at:  `fault compact Netlists/s27.netlist.v.cut.v.tv.json.compacted.json`
@@ -187,7 +187,7 @@ This will generate the compacted test vector set which is output in the default 
 `Chain` performs scan chain insertion through the netlist's internal flip-flops. It has the following options: 
 
 ```
-	fault chain -i <inputs-to-ingnore> --clock <clk-signal> --reset <rst-signal> -l <liberty-file> -c <cell-models-file> -o <path-to-chained-netlist> <flattened-netlist-path>
+ fault chain -i <inputs-to-ingnore> --clock <clk-signal> --reset <rst-signal> -l <liberty-file> -c <cell-models-file> -o <path-to-chained-netlist> <flattened-netlist-path>
 ```
 
 * `-i`: Specifies the inputs to ignore (if any)
@@ -202,10 +202,26 @@ This will generate the compacted test vector set which is output in the default 
 The chained netlist could be generated by running:
 
 ```
-fault chain --clock CK --reset reset Netlists/s27.netlist.v
+ fault chain --clock CK --reset reset Netlists/s27.netlist.v
 ```
 
 This will generate the chained netlist at the default path: 
 `Netlists/s27.netlist.v.chained.v`
+
+## JTAG Interface Insertion
+
+In this part, we will add the JTAG port to the chained netlist. To run tap, we set the following options:
+
+* `-o`: Path to the output file. (Default: input + .jtag.v)
+* `-c`: Cell models file to verify JTAG port using given cell model.
+* `--clock`: Clock signal of core logic to use in simulation
+* `--reset`: Reset signal of core logic to use in simulation.
+* `--activeLow`: Reset signal of core logic is active low instead of active high.
+* `-l`: Path to the liberty file.
+
+To run tap option, invoke the following
+```
+ fault tap -l Tech/osu035/osu035_stdcells.lib -c Tech/osu035/osu035_stdcells.v --clock CK --reset reset Netlists/s27.netlist.v.chained.v
+```
 
 ***
