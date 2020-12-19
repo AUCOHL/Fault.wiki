@@ -3,7 +3,7 @@ In this tutorial, we will show a typical flow of an RTL design starting from syn
 We will use the `s27` design which could be found in  [Benchmarks/ISCAS_89/s27.v](https://github.com/Cloud-V/Fault/blob/master/Benchmarks/ISCAS_89/s27.v).
 
 ## Assumptions
-We assume you've installed Fault or using the Docker container.
+We assume you're using the Docker container.
 
 We also assume you've cloned the current repository and you are using it as your current working directory.
 
@@ -26,7 +26,7 @@ The first step is to generate a synthesized netlist for the `s27` module and we 
 To generate the synthesized netlist, run : 
 
 ```
- fault synth -t s27  RTL/ISCAS_89/s27.v
+ fault synth -t s27 -l Tech/osu035/osu035_stdcells.lib Benchmarks/ISCAS_89/s27.v
 ```
 
 This will run a yosys-based synthesis script and it will generate a flattened netlist in the default path at `Netlists/s27.netlist.v`.
@@ -75,19 +75,17 @@ fault -v <initial TV count> -r <increment> -m <minCoverage> --ceiling <TV count 
 
 * `-g`: Type of the test vector generator. Three types are supported: (1) swift: uses Swift system RNG (2)                  LFSR: uses a linear feedback shift register as a RNG (3) atalanta: uses atalanta atpg for generating TVs. Default value is swift.
 
-* `-c`: The cell models to use for simulations. Again, can be omitted, where osu035 will be used automatically.
+* `-c`: The cell models to use for simulations.
 
 
 In this example, we will use a minimum coverage of `95%`,  an increment of `50`,  an initial test vector set size of `100` , and a ceiling of `1000` test vectors. 
-
-We will leave `-c` option to the default value which uses osu035 cell models automatically. If a different library is used for synthesis, the cell models file should be passed by setting `-c` option. <br/>
 
 We will also use the default value for `-g` option where swift's system generator will be used for pseudo-random number generation. 
 
 To run the simulations, invoke the following:
 
 ```
- fault -v 100 -r 50 -m 95 --ceiling 1000 Netlists/s27.netlist.v.cut.v
+ fault -c Tech/osu035/osu035_stdcells.v -v 100 -r 50 -m 95 --ceiling 1000 Netlists/s27.netlist.v.cut.v
 ```
 
 This will generate the coverage at the default path:
@@ -104,8 +102,6 @@ The bench conversion is supported by `bench` option:
 ```
 * `-c`: Path of the cell models library. Fault converts the cell library to json representation for easier cell extraction. So, if .json file is available from previous runs, the file could be passed directly. 
 * `-o`: Path of the output bench netlist. Default is `<comb-only-netlist-path> + .bench`
-
-In this example, we will set the `-c` option to the osu035 cell models.
  
 To generate bench netlist, invoke the following: 
 ```
@@ -194,8 +190,8 @@ This will generate the compacted test vector set which is output in the default 
 * `--clock`: Clock signal name which is automatically added to the ignored inputs.
 * `--reset`: **Asynchronous** Reset signal name which is also automaticallyadded to the ignored inputs.
 	* `--activeLow`: If your reset is active low, also include this flag.
-* `-l`: specifies the path to the liberty file of the standard cell library. osu035 will once again be used if omitted.
-* `-c`: cell models file to verify the scan chain integrity. osu035 will, yet again, be used if this option is omitted.
+* `-l`: specifies the path to the liberty file of the standard cell library.
+* `-c`: cell models file to verify the scan chain integrity.
 * `-o`: path of the chained netlist.
 
 
@@ -213,15 +209,15 @@ This will generate the chained netlist at the default path:
 In this part, we will add the JTAG port to the chained netlist. To run tap, we set the following options:
 
 * `-o`: Path to the output file. (Default: input + .jtag.v)
-* `-c`: Cell models file to verify JTAG port using given cell model.
 * `--clock`: Clock signal of core logic to use in simulation
 * `--reset`: Reset signal of core logic to use in simulation.
 * `--activeLow`: Reset signal of core logic is active low instead of active high.
-* `-l`: Path to the liberty file.
+* `-c`: Cell models file to verify JTAG port using given cell model.
+* `-l`: Path to the liberty file for resynthesis.
 
 To run tap option, invoke the following
 ```
- fault tap -l Tech/osu035/osu035_stdcells.lib -c Tech/osu035/osu035_stdcells.v --clock CK --reset reset Netlists/s27.netlist.v.chained.v
+ fault tap -l Tech/osu035/osu035_stdcells.lib -c Tech/osu035/osu035_stdcells.v -l Tech/osu035/osu035_stdcells.lib -c Tech/osu035/osu035_stdcells.v --clock CK --reset reset Netlists/s27.netlist.v.chained.v
 ```
 
 ***
