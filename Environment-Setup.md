@@ -16,13 +16,13 @@ For instructions on how to install Docker, check [Docker's website](https://docs
 After installing Docker, run the following command in your terminal of choice:
 
 ```sh
-docker pull cloudv/fault:latest
+docker pull ghcr.io/cloud-v/fault:latest
 ```
 
 You can then run Fault commands using that image. For example, to run `fault -V`:
 
 ```sh
-docker run -ti --rm cloudv/fault:latest fault -V
+docker run -ti --rm ghcr.io/cloud-v/fault:latest fault -V
 ```
 
 This should print something like `Fault X.X.X. ©Cloud V 2019. All rights reserved.`. If you see that, you have successfully set the Fault environment up on your machine.
@@ -44,7 +44,7 @@ docker run -ti -v </path/to/folder>:/mount -w /mount --rm cloudv/fault:latest fa
 You can set what is known a shell alias so you can avoid typing the long command repeatedly.
 
 ```sh
-alias fault='docker run -tiv `pwd`:`pwd` -w `pwd` --rm cloudv/fault:latest fault'
+alias fault='docker run -tiv `pwd`:`pwd` -w `pwd` --rm ghcr.io/cloud-v/fault:latest fault'
 ```
 
 Then, you can invoke fault's options, by directly typing `Fault`. An equivalent to the command above for example would be:
