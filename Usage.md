@@ -31,9 +31,12 @@ To generate the synthesized netlist, run :
 
 This will run a yosys-based synthesis script and it will generate a flattened netlist in the default path at `Netlists/s27.netlist.v`.
 
+* For combinational circuits, add dummy clock and reset ports to the design. The clock port doesn't have to be connected to anything, necessarily, but will be used by Fault DFT later for the generated scan-chain.
+
 
 ## Netlist Cutting
-Since the `s27` module contains sequential elements, performing netlist cutting is necessary for the fault simulations. 
+Since the `s27` module contains sequential elements, performing netlist cutting is necessary for the fault simulations. (This step is not required for purely combinational designs.
+
 ```
  fault cut -o <output-cut-netlist-path> <flattened-netlist-path> 
 ```
@@ -47,6 +50,8 @@ To generate the cut netlist, run:
 This will remove all the netlist flip flops converting it into a pure combinational netlist. The removed flip-flops will be exposed as input and output ports. The generated comb-only (only combinational logic) netlist default path is:  `Netlists/s27.netlist.v.cut.v `
 
 The comb-only netlist is then used for performing fault simulations in the next step. 
+
+* Skip this step 
 
 ## Fault Simulations
 
