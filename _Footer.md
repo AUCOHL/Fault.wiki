@@ -1,1 +1,1 @@
-©Cloud V 2019 ・ All rights reserved. ・ [[Licensing]]
+©The American University in Cairo 2019-2022 ・ All rights reserved. ・ [[Licensing]]
