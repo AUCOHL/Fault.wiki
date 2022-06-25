@@ -1,3 +1,3 @@
-* [[Environment Setup]]
+* [[Installation]]
 * [[Usage]]
 * [[Benchmarks]]
