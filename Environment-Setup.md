@@ -1,14 +1,33 @@
 In order to use Fault, you have two options:
 
-* Using the Docker Image
-* Building from Source
+* Using the AppImage (Linux)
+* Using the Docker Image (Windows, macOS, Linux)
 
-We'll only be covering the former in this tutorial: to build from source, you can follow the Readme at your own pace. You will need basic Unix skills to follow that guide.
+> Binaries for Fault are only available on x86-64 devices for now. If you're on an ARM-based platform such as Apple Silicon, we recommend building from source using [this guide](https://github.com/AUCOHL/Fault/blob/main/Installing.md).
 
-This here is a much simpler tutorial.
+# Using the AppImage
+If you're on a reasonably recent Linux distribution, you can use the Fault AppImage. The Fault AppImage can be downloaded from the [releases page](https://github.com/AUCOHL/Fault/releases) for versions 0.5.0+ of Fault.
+
+Using them is incredibly simple, you just download them using your web browser, then you can use them in your terminal as such:
+
+```sh
+cd ~/Downloads
+chmod +x ./Fault-0.5.0-x86_64.AppImage
+./Fault-0.5.0-x86_64.AppImage --help
+```
+
+That's it. You now have Fault with all batteries included: IcarusVerilog, Pyverilog, Yosys, the works.
+
+If you'd like to verify that everything's working, run:
+
+```sh
+./Fault-0.50-x86_64.AppImage smoke-test
+```
+
+If the last thing printed out is `Fault test successful.`, congratulations. You're ready to use Fault.
 
 # Installing Docker
-For those with hardware-only backgrounds who are not aware, Docker is virtualization software that allows small virtual machines called "containers" to be run at will. It works on Windows, macOS and Linux.
+For those with hardware-only backgrounds who are not aware, Docker is virtualization software working at the OS level that allows small environments called "containers" to be run at will. It works on Windows, macOS and Linux, where for the first two, a Linux virtual machine is used.
 
 For instructions on how to install Docker, check [Docker's website](https://docs.docker.com/install/). 
 
@@ -25,7 +44,7 @@ You can then run Fault commands using that image. For example, to run `fault -V`
 docker run -ti --rm ghcr.io/aucohl/fault:latest fault -V
 ```
 
-This should print something like `Fault X.X.X. ©Cloud V 2019. All rights reserved.`. If you see that, you have successfully set the Fault environment up on your machine.
+This should print something like `Fault X.X.X. ©The American University in Cairo 2019-2022. All rights reserved.`. If you see that, you have successfully set the Fault environment up on your machine.
 
 To use the current folder inside the Docker container, you need to add these options to the command:
 ```sh
