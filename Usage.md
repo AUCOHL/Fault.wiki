@@ -51,14 +51,9 @@ The comb-only netlist is then used for performing fault simulations in the next 
 
 ## Fault Simulations
 
-There are two options for performing fault simulation:
- 1. The first option is generating the test vector set internally using one of the two RNGs or by using [atalanta](https://github.com/hsluoyz/Atalanta).
- 2. The second option is providing the test vector set as an input to the simulator in json/text format. 
+Test vectors are generated internally by a random number generator (RNG) or by using [atalanta](https://github.com/hsluoyz/Atalanta).
 
-### 1) Using Internal TV Generator
-In this option, test vectors are generated internally by a random number generator (RNG) or by using [atalanta](https://github.com/hsluoyz/Atalanta).
-
-#### A) Using RNGs
+### A) Using Internal PRNGs
 
 The test vectors could be simulated incrementally such that the size of the set is increased if sufficient coverage isn't met. This is done by the following options: 
 
@@ -92,7 +87,7 @@ To run the simulations, invoke the following:
 This will generate the coverage at the default path:
 `Netlists/s27.netlist.v.cut.v.tv.json`.
 
-#### B) Using atalanta
+### B) Using atalanta
 
 In this part, we will set the test vector generator to atalanta. But, before running the simulations we have to convert the comb-only netlist (.cut netlist) to bench format because atalanta is compatible only with bench format. 
 
@@ -125,44 +120,6 @@ After the bench netlist is created, we can generate test vectors using atalanta 
 ```
 
 This will run the simulations with the default options for the initial TV count, increment, and ceiling. TV coverage will be generated at the default path `Netlists/s27.netlist.v.cut.v.tv.json`
-
-### 2) Input TV Set
-
-#### A) JSON Format
-
-You could also run fault simulations for an input test vector set provided in json format. The json file should follow the following template:  
-
-```json
-{
-  "inputs": [
-     {
-      "name": "",
-      "from": ,
-      "to": ,
-      "polarity": "input" ,
-      "ordinal": ,
-     },
-  ],
-  "vectors":[
-     [["+", 0], ["+", 1], ["+", 1]],
-     [["+", 0], ["+", 0], ["+", 1]],
-     [["+", 1], ["+", 1], ["+", 1]]
-  ]
-}
-```
-Inputs are defined in a json array in which each port object contains five attributes: `"name"` specifies the port name, `"from"` and `"to"` specify the start and the end of the port width, `"polarity"` is always set to "input",   and `"ordinal"` specifies the order of the input ports.  
-An example json file could be found at [s27.v.tv.json](https://github.com/Cloud-V/Fault/blob/master/RTL/ISCAS_89/s27.v.tv.json).
-
-To run fault simulations with an input TV set, invoke the following:
-
-```bash
- fault --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v 
-```
-The simulations could also be constrained by specifying the ceiling, increment in TV count, and minimum coverage: 
-
-```bash
- fault --ceiling 100 -r 10 -v 10 -m 90 --tvSet RTL/ISCAS_89/s27.v.tv.json Netlists/s27.netlist.v.cut.v
-```
 
 ## Compaction
 
